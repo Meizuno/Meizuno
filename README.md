@@ -77,7 +77,7 @@ Full-stack engineer focused on **clean architecture**, **type-safe end-to-end sy
 
 ### 🏗️ Infrastructure
 
-A single Docker Compose stack runs the whole ecosystem behind **Traefik** and a **Cloudflare Tunnel** — no host ports, internal tools behind **Cloudflare Access**. Deploys are **zero-downtime at one replica** (`docker rollout`: health-gated, drained cutover); images are built by GitHub Actions → GHCR. **Grafana** watches all of it: metrics in **VictoriaMetrics**, logs through **Alloy → Loki**, and **Pyroscope** CPU and memory profiles by function, with per-route p50/p95 for the FastAPI apps. **Uptime Kuma** checks every service and alerts. Postgres is dumped nightly, **age-encrypted to Cloudflare R2**, and restored into a throwaway server every night to prove it restores. Secrets sit in git encrypted with **SOPS + age**. Also hands-on with Cloudflare **Pages, Workers, and D1**.
+A single Docker Compose stack runs the whole ecosystem behind **Traefik** and a **Cloudflare Tunnel** — no host ports, internal tools behind **Cloudflare Access**. Deploys are **zero-downtime at one replica** (`docker rollout`: health-gated, drained cutover); images are built by GitHub Actions → GHCR. **Grafana** watches all of it: metrics in **VictoriaMetrics**, logs through **Alloy → Loki**, and **Pyroscope** CPU and memory profiles by function, with per-route p50/p95 for the FastAPI apps and per-tool timings for their MCP servers. **Uptime Kuma** checks every service and alerts. Postgres is dumped nightly, **age-encrypted to Cloudflare R2**, and restored into a throwaway server every night to prove it restores. Secrets sit in git encrypted with **SOPS + age**. Also hands-on with Cloudflare **Pages, Workers, and D1**.
 
 <a href="https://github.com/Meizuno/Infrastructure"><img src="https://raw.githubusercontent.com/Meizuno/Infrastructure/main/preview/architecture.png" alt="meizuno infrastructure — Cloudflare → cloudflared → Traefik → apps → Postgres and Redis, with observability, backups, delivery, secrets and the Access-gated tooling" width="100%"/></a>
 
@@ -101,17 +101,18 @@ A single Docker Compose stack runs the whole ecosystem behind **Traefik** and a 
 |---|---|---|
 | **[Library](https://github.com/Meizuno/Library)** | Python · FastAPI · SQLAlchemy · Redis | Clean Architecture / DDD reference — 400+ tests that *enforce* the dependency rule, contract-tested ports, Argon2 + JWT |
 | **[Docket](https://github.com/Meizuno/Docket)** | Python · FastAPI · Postgres | Pull-based task queue with lease + heartbeat crash recovery, `FOR UPDATE SKIP LOCKED`, testcontainers — no Redis/Celery |
-| **[Forma](https://forma.meizuno.com)** <sub>live · private repo</sub> | Python · FastAPI · Vue · OpenAI | Food & body diary with an **AI assistant** that logs meals through tools — scans a packet's barcode or its nutrition table, reads body-composition results, shares foods by QR; evals run whole conversations against the real model |
+| **[Forma](https://forma.meizuno.com)** <sub>live · private repo</sub> | Python · FastAPI · Vue · OpenAI | Food & body diary with an **AI assistant** that logs meals through tools — scans a packet's barcode or its nutrition table, reads body-composition results, shares foods by QR; the same tools are served over **MCP** to AI Chat; evals run whole conversations against the real model |
 | **[English](https://english.meizuno.com)** <sub>live · private repo</sub> | Python · FastAPI · Vue · OpenAI | Short daily English sessions — exercises generated as JSON with OpenAI **structured outputs**, checked in the client, every session stored for personalisation |
 | **[AI Chat](https://github.com/Meizuno/AIChat)** | Nuxt · OpenAI · MCP | LLM chat hub that drives my other apps as **MCP tools** — streaming completions, per-user connection pooling, a network-less Python sandbox for `run_code` |
 | **[Authentication](https://github.com/Meizuno/Authentication)** | Go · Gin · JWT | Auth microservice: JWT + refresh-token rotation, Google OAuth, JWKS — the SSO the Nuxt apps delegate to |
-| **[Notes](https://github.com/Meizuno/Notes)** · [Money Manager](https://github.com/Meizuno/MoneyManager) · [Recipes](https://github.com/Meizuno/RecipesBook) | Nuxt · Prisma · Postgres · MCP | Self-hosted apps with shared cookie-SSO and MCP tools exposed to AI Chat |
+| **[Notes](https://github.com/Meizuno/Notes)** | Python · FastAPI · Vue · Postgres · MCP | Obsidian-style Markdown vault — graph and tree, Postgres full-text search, its own chart and Mermaid renderers, footnotes, callouts and KaTeX math, a history of every change with diff and restore, images stored behind the notes' visibility rule; agents edit a note in place over **MCP** and can undo through its history |
+| **[Money Manager](https://github.com/Meizuno/MoneyManager)** · [Recipes](https://github.com/Meizuno/RecipesBook) | Nuxt · Prisma · Postgres · MCP | Self-hosted apps on the shared cookie-SSO, with MCP tools for AI Chat — Money Manager plans a monthly budget against its targets and writes recurring transactions itself |
 | **[Infrastructure](https://github.com/Meizuno/Infrastructure)** | Docker Compose · Traefik · Cloudflare | One stack for the whole ecosystem — Cloudflare-tunnel ingress, zero-downtime `docker rollout` deploys, Grafana over metrics, logs and profiles, nightly backups to R2 that are restored before they count |
 | **[Code-Server](https://github.com/Meizuno/Code-Server)** | Docker · rootless DinD · Cloudflare Access | VS Code in the browser with its own rootless Docker daemon — builds and devcontainers on the VPS, isolated from the host and the production stack |
 
 ### 🎬 In action
 
-#### 💸 [Money Manager](https://github.com/Meizuno/MoneyManager) — cashflow overview, budget targets & one-tap entry
+#### 💸 [Money Manager](https://github.com/Meizuno/MoneyManager) — a monthly budget against its targets, the year's trend & one-tap entry
 
 <a href="https://github.com/Meizuno/MoneyManager"><img src="https://raw.githubusercontent.com/Meizuno/MoneyManager/main/preview/demo.gif" alt="Money Manager demo" width="100%"/></a>
 
@@ -119,7 +120,7 @@ A single Docker Compose stack runs the whole ecosystem behind **Traefik** and a 
 
 <a href="https://github.com/Meizuno/AIChat"><img src="https://raw.githubusercontent.com/Meizuno/AIChat/main/preview/demo.gif" alt="AI Chat demo — calling MCP tools" width="100%"/></a>
 
-#### 📓 [Notes](https://github.com/Meizuno/Notes) — Obsidian-style knowledge graph, Markdown & sharing
+#### 📓 [Notes](https://github.com/Meizuno/Notes) — Obsidian-style vault: the graph, search, a note, and writing one beside its live preview
 
 <a href="https://github.com/Meizuno/Notes"><img src="https://raw.githubusercontent.com/Meizuno/Notes/main/preview/demo.gif" alt="Notes demo" width="100%"/></a>
 
@@ -127,7 +128,7 @@ A single Docker Compose stack runs the whole ecosystem behind **Traefik** and a 
 
 <a href="https://github.com/Meizuno/RecipesBook"><img src="https://raw.githubusercontent.com/Meizuno/RecipesBook/main/preview/demo.gif" alt="Recipes demo" width="100%"/></a>
 
-> <sub>Recorded locally against the full stack (Docker Compose · Postgres · cookie-SSO). Each clip & its full-resolution MP4 live in that app's <code>preview/</code> folder.</sub>
+> <sub>Recorded locally against the full stack (Docker Compose · Postgres; cookie-SSO for the Nuxt apps). Each clip & its full-resolution MP4 live in that app's <code>preview/</code> folder.</sub>
 
 ---
 
